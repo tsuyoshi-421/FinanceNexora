@@ -15,7 +15,7 @@ Route::get('invoicedash', function () {return view('finance::invoicedash');})->n
 Route::get('invoicedash', [InvoiceController::class, 'index'])->name('finance.invoicedash');
 Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update');    
 Route::put('/invoice/{invoice}/reject',[InvoiceController::class, 'reject'])->name('invoice.reject');       
-Route::post('/orders', [OrderController::class, 'store'])->name('finance.orders.store');
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
 
 Route::get('expensesdash', [ExpensesController::class, 'index'])->name('finance.expensesdash');
 Route::get('salesdash',[SalesController::class, 'index'])->name('finance.salesdash');
@@ -24,3 +24,12 @@ Route::get('/accountsdash', [AccountsController::class, 'index'])->name('finance
 Route::post('/accounts', [AccountsController::class, 'store'])->name('finance.accounts.store');
 Route::put('/accounts/{account}', [AccountsController::class, 'update'])->name('finance.accounts.update');
 Route::delete('/accounts/{account}', [AccountsController::class, 'destroy'])->name('finance.accounts.destroy');
+
+Route::post('logout', function () {
+    session()->forget([
+        'employee_logged_in', 'employee_role', 'employee_id', 'employee_name',
+        'employee_email', 'employee_department', 'employee_client_id',
+    ]);
+
+    return redirect()->route('login');
+})->name('finance.logout');

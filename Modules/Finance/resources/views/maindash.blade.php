@@ -19,7 +19,7 @@
 
 .container{
     display:flex;
-    height:100vh;
+    height:calc(100vh - 128px);
 }
     /*==========================
             HEADER
@@ -229,13 +229,13 @@
         .main{
             flex:1;
             overflow:hidden;
-            background:#0B1E3D;
+            height:100%;
         }
 
         #contentFrame{
             width:100%;
             height:100%;
-            background:#0B1E3D;
+            border:none;
         }
 
         .dash-icon{
@@ -280,7 +280,198 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        
+
+        /* Profile dropdown styles */
+.profile-dropdown {
+  position: absolute;
+  top: 78px;
+  right: 20px;
+  width: 320px;
+  background: #e8f0fe;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  padding: 20px;
+  z-index: 100;
+  color: #1f2937;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.profile-dropdown.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.profile-dropdown-close {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #5f6368;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.profile-dropdown-email {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 2px;
+}
+
+.profile-dropdown-role {
+  text-align: center;
+  font-size: 12px;
+  color: #5f6368;
+  margin-bottom: 14px;
+}
+
+.profile-dropdown-avatar-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 10px;
+}
+
+.profile-dropdown-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #0b1e3d;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.profile-dropdown-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-dropdown-edit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.profile-dropdown-edit svg {
+  width: 14px;
+  height: 14px;
+  color: #5f6368;
+}
+
+.profile-dropdown-greeting {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 14px;
+}
+
+.profile-dropdown-manage {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1a73e8;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 18px;
+  transition: background 0.15s ease;
+}
+
+.profile-dropdown-manage:hover {
+  background: #f8f9fa;
+}
+
+.profile-dropdown-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.profile-dropdown-menu li.logout form {
+  margin: 0;
+  padding: 0;
+}
+
+.profile-dropdown-menu li.logout button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.profile-dropdown-menu li a,
+.profile-dropdown-menu li.logout button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  color: #1f2937;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.15s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.profile-dropdown-menu li a:hover,
+.profile-dropdown-menu li.logout button:hover {
+  background: rgba(26, 115, 232, 0.08);
+}
+
+.profile-dropdown-menu li a svg,
+.profile-dropdown-menu li.logout button svg {
+  width: 18px;
+  height: 18px;
+  color: #5f6368;
+  flex-shrink: 0;
+}
+
+.profile-dropdown-menu li.logout a svg,
+.profile-dropdown-menu li.logout button svg {
+  color: #d93025;
+}
+
+.profile-dropdown-menu li.logout a,
+.profile-dropdown-menu li.logout button {
+  color: #d93025;
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+  .profile-dropdown {
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: 360px;
+  }
+}
+
+
     </style>
 </head>
 
@@ -302,20 +493,59 @@
             </a>
            
         <!-- TOP RIGHT MENU USER -->
-    <div class="user-menu">
-    <x-heroicon-s-user-circle class="user-icon" />
-
-    <div class="dropdown-menu">
-        <a href="">Settings</a>
-
-        <hr>
-                                    <!--USE POST INSTEAD OF GET FOR SECURITY????-->
-        <form action="" method="GET">
-            @csrf
-            <button type="submit">Log Out</button>
-        </form>
-    </div>
-    </div>
+                    
+           <button
+                type="button"
+                onclick="toggleProfileDropdown()"
+                id="profileTrigger"
+                style="width:34px;height:34px;border-radius:50%;background:rgba(74,158,232,.15);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;border:none;margin-right:40px;">
+                <img src="{{ asset('images/icon.png') }}"
+                    alt="User avatar"
+                    style="width:100%;height:100%;object-fit:cover;display:block;">
+            </button>
+                
+                <!-- Profile Dropdown -->
+                <div id="profileDropdown" class="profile-dropdown">
+                    <button type="button" class="profile-dropdown-close" onclick="toggleProfileDropdown()">&times;</button>
+                    <div class="profile-dropdown-email">{{ session('employee_email', '') }}</div>
+                    <div class="profile-dropdown-avatar-wrap">
+                        <div class="profile-dropdown-avatar">
+                            <img src="{{ asset('images/icon.png') }}" alt="User avatar">
+                        </div>
+                    </div>
+                    <div class="profile-dropdown-greeting">Hi, {{ session('employee_name', 'User') }}!</div>
+                    <ul class="profile-dropdown-menu">
+                        <li>
+                            <a href="#">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Help
+                            </a>
+                        </li>
+                        <li class="logout">
+                            <form method="POST" action="{{ route('finance.logout') }}" style="margin:0;padding:0;">
+                                @csrf
+                                <button type="submit">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+    
 </header>
         
 
@@ -385,7 +615,17 @@ function changePage(element, page) {
     // Load page into iframe (if using one)
     document.getElementById("contentFrame").src = page;
 }
-    
+
+function toggleProfileDropdown() {
+    document.getElementById('profileDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+    const profDrop = document.getElementById('profileDropdown');
+    if (profDrop && !e.target.closest('[onclick*="Profile"]') && !e.target.closest('#profileDropdown')) {
+        profDrop.classList.remove('open');
+    }
+});
 </script>
 
 <div class="container">

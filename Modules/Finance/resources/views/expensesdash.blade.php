@@ -72,15 +72,187 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
 
 </div>
 
+
+<div class="main-wrapper max-w-[1400px] mx-auto mt-6">
+
+    <div class="bg-navy-800 rounded-xl border border-navy-700 p-6">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+
+            <div>
+                <h3 class="text-xl font-semibold text-white">
+                    Material Purchase Requests
+                </h3>
+
+                <p class="text-sm text-muted">
+                    Incoming requests from Procurement
+                </p>
+            </div>
+
+            <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                @svg('heroicon-o-document-text','w-6 h-6 text-yellow-400')
+            </div>
+
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
+            <div class="bg-navy-700 rounded-xl p-5">
+                <div class="text-sm text-muted">Pending</div>
+                <div class="text-3xl font-bold text-yellow-400 mt-2">
+                    {{ $pendingCount }}
+                </div>
+            </div>
+
+            <div class="bg-navy-700 rounded-xl p-5">
+                <div class="text-sm text-muted">Approved</div>
+                <div class="text-3xl font-bold text-emerald-400 mt-2">
+                    {{ $approvedCount }}
+                </div>
+            </div>
+
+            <div class="bg-navy-700 rounded-xl p-5">
+                <div class="text-sm text-muted">Rejected</div>
+                <div class="text-3xl font-bold text-red-400 mt-2">
+                    {{ $rejectedCount }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Requests -->
+        <h4 class="text-white font-semibold mb-4">
+            Incoming Requests
+        </h4>
+
+        <div class="space-y-4 max-h-[420px] overflow-y-auto pr-2">
+
+          @forelse($materialRequests as $request)
+
+          <div class="bg-navy-700 rounded-xl p-5 flex justify-between items-start">
+
+              <div>
+
+                  <div class="flex items-center gap-3">
+
+                      <h5 class="text-white font-semibold">
+                          {{ $request->item }}
+                      </h5>
+
+                      <span class="text-xs text-muted">
+                          {{ $request->po_number }}
+                      </span>
+
+                  </div>
+
+                  <p class="text-sm text-muted mt-1">
+                      Brand:
+                      <span class="text-white">
+                          {{ $request->brand }}
+                      </span>
+                  </p>
+
+                  <div class="mt-3 space-y-1">
+
+                      <p class="text-sm text-muted">
+                          Quantity:
+                          <span class="text-white font-medium">
+                              {{ number_format($request->qty) }}
+                          </span>
+                      </p>
+
+                      <p class="text-sm text-muted">
+                          Unit Price:
+                          <span class="text-white font-medium">
+                              ₱{{ number_format($request->unit_price,2) }}
+                          </span>
+                      </p>
+
+                      <p class="text-sm text-muted">
+                          Total:
+                          <span class="text-white font-semibold">
+                              ₱{{ number_format($request->qty * $request->unit_price,2) }}
+                          </span>
+                      </p>
+
+                  </div>
+
+              </div>
+
+              <div>
+
+                  @if(strtolower($request->status) == 'pending')
+
+                      <span class="px-4 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm">
+                          Pending
+                      </span>
+
+                  @elseif(strtolower($request->status) == 'approved')
+
+                      <span class="px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-sm">
+                          Approved
+                      </span>
+
+                  @elseif(strtolower($request->status) == 'rejected')
+
+                      <span class="px-4 py-1 rounded-full bg-red-500/20 text-red-400 text-sm">
+                          Rejected
+                      </span>
+
+                  @else
+
+                      <span class="px-4 py-1 rounded-full bg-gray-500/20 text-gray-300 text-sm">
+                          {{ $request->status }}
+                      </span>
+
+                  @endif
+
+              </div>
+
+          </div>
+
+          @empty
+
+          <div class="bg-navy-700 rounded-xl p-8 text-center text-muted">
+
+              No purchase requests found.
+
+          </div>
+
+          @endforelse
+
+          </div>
+
+    </div>
+
+</div>
+
+</div>
+
+
 <script>
 
 let expenseData = {
-  categories: [],
-  budgetCap: 0,
-  months: ["Jan","Feb","Mar","Apr","May","Jun"],
-  rangeOptions: ["LAST 6 MONTHS", "LAST WEEK", "LAST MONTH", "LAST YEAR"],
-  selectedRange: "LAST 6 MONTHS"
+    categories: [],
+    budgetCap: 0,
+    months: [],
+    rangeOptions: [
+        "LAST 6 MONTHS",
+        "LAST WEEK",
+        "LAST MONTH",
+        "LAST YEAR"
+    ],
+    selectedRange: "LAST 6 MONTHS"
 };
+
+const backendData = @json($expenseData);
+
+setExpenseData(backendData);
+
+document.getElementById("rangeBtnLabel").textContent =
+    expenseData.selectedRange;
 
 function setExpenseData(data) {
   if (!data || typeof data !== 'object') {
@@ -403,23 +575,17 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".dd-menu") && !e.target.closest(".dd-toggle")) closeAllMenus();
 });
 
-function selectRange(label){
-  closeAllMenus();
-  expenseData.selectedRange = label;
-  document.getElementById("rangeBtnLabel").textContent = label;
-  
-  if (label === "LAST WEEK") {
-    expenseData.months = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-  } else if (label === "LAST MONTH") {
-    expenseData.months = ["Week 1","Week 2","Week 3","Week 4"];
-  } else if (label === "LAST YEAR") {
-    expenseData.months = ["Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul"];
-  } else {
-    expenseData.months = ["Jan","Feb","Mar","Apr","May","Jun"];
-  }
-  
-  renderAll();
-  renderRangeMenu();
+function selectRange(label) {
+
+    const ranges = {
+        "LAST WEEK": "week",
+        "LAST MONTH": "month",
+        "LAST YEAR": "year",
+        "LAST 6 MONTHS": "6months"
+    };
+
+    window.location.href =
+        `${window.location.pathname}?range=${ranges[label]}`;
 }
 
 function renderAll(){

@@ -1,5 +1,5 @@
 <div>
-    <form method="POST" action="/orders">
+    <form method="POST" action="{{ url('finance/orders') }}">
 
 @csrf
 

@@ -135,7 +135,7 @@ class AuthController extends Controller
         }
 
         if (str_contains($assignment, 'finance') || str_contains($assignment, 'accounting')) {
-            return route('finance.dashboard');
+            return route('finance.maindash');
         }
 
         if (

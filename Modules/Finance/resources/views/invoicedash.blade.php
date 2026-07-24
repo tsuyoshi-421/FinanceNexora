@@ -191,19 +191,11 @@
     <div class="space-y-5">
 
       <div class="bg-navy-800 rounded-xl p-5">
-        <h3 class="text-lg font-semibold mb-4">Payment Summary</h3>
+        <h3 class="text-lg font-semibold mb-4">Summary</h3>
         <div class="flex items-center gap-4">
           <svg id="donutChart" viewBox="0 0 42 42" class="w-28 h-28 -rotate-90"></svg>
           <div class="space-y-2 text-sm" id="summaryLegend"></div>
         </div>
-      </div>
-
-      <div class="bg-navy-800 rounded-xl p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-semibold">Recent Activity</h3>
-          <button class="text-xs bg-navy-700 rounded-md px-2 py-1">View All</button>
-        </div>
-        <ul id="activityList" class="space-y-3 text-sm"></ul>
       </div>
 
     </div>
@@ -538,7 +530,7 @@ unit_price: Number(inv.order?.items?.[0]?.product_amount ?? 0),
 
     items: inv.order?.items ?? [],
 
-status: getInvoiceStatus(inv)
+
 }));
 
 let currentPage = 1;
@@ -800,7 +792,6 @@ function renderInvoices() {
     renderPageNumbers(totalPages);
 
     renderSummary();
-    renderActivity();
 }
 
 function renderPageNumbers(totalPages) {
@@ -865,7 +856,8 @@ document.getElementById("editReferenceNumber").value =
 document.getElementById("editPaymentStatus").value =
     invoice.payment_status ?? "Unpaid";
 
-    document.getElementById("editInvoiceForm").action = `/invoice/${invoice.id}`;
+    document.getElementById("editInvoiceForm").action =
+    `/finance/invoice/${invoice.id}`;
     const modal = document.getElementById("editInvoiceModal");
 
     modal.classList.remove("hidden");
@@ -886,13 +878,13 @@ function rejectInvoice(id) {
         return;
     }
 
-    fetch(`/invoice/${id}/reject`, {
-        method: "PUT",
-        headers: {
-            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
-            "Accept": "application/json"
-        }
-    })
+    fetch(`/finance/invoice/${id}/reject`, {
+    method: "PUT",
+    headers: {
+        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+        "Accept": "application/json"
+    }
+})
     .then(async response => {
 
         const text = await response.text();
@@ -986,6 +978,24 @@ const overdue = activeInvoices
     s + Number(i.outstanding_amount || 0), 0
 );
 
+const drafts = invoices.filter(i =>
+    i.status === "Draft"
+).length;
+
+const rejectedInvoices = invoices.filter(i =>
+    i.status === "Rejected"
+);
+
+const rejectedCount = rejectedInvoices.length;
+
+const rejectedTotal = rejectedInvoices.reduce((sum, invoice) => {
+
+    return sum +
+        Number(invoice.paid_amount || 0) +
+        Number(invoice.outstanding_amount || 0);
+
+}, 0);
+
 console.log("SUMMARY DEBUG", {
     activeInvoices,
     total,
@@ -1050,12 +1060,49 @@ const segments = [
   });
 
   const legend = document.getElementById("summaryLegend");
-  legend.innerHTML = segments.map(seg => `
+  legend.innerHTML = `
+${segments.map(seg => `
     <div class="flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${seg.color}"></span>
-      <span class="text-muted">${seg.label}</span>
-      <span class="ml-auto font-medium">${fmtPeso(seg.value)} (${percentage(seg.value)}%)</span>
-    </div>`).join("");
+        <span class="w-2.5 h-2.5 rounded-full inline-block"
+              style="background:${seg.color}">
+        </span>
+
+        <span class="text-muted">
+            ${seg.label}
+        </span>
+
+        <span class="ml-auto font-medium">
+            ${fmtPeso(seg.value)}
+            (${percentage(seg.value)}%)
+        </span>
+    </div>
+`).join("")}
+
+<div class="flex items-center gap-2 mt-2 border-t border-navy-600 pt-2">
+    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
+
+    <span class="text-muted">
+        Drafts
+    </span>
+
+    <span class="ml-auto font-medium">
+        ${drafts} invoice${drafts !== 1 ? 's' : ''}
+    </span>
+</div>
+
+<div class="flex items-center gap-2">
+    <span class="w-2.5 h-2.5 rounded-full bg-gray-500 inline-block"></span>
+
+    <span class="text-muted">
+        Rejected
+    </span>
+
+    <span class="ml-auto font-medium">
+        ${rejectedCount} invoice${rejectedCount !== 1 ? 's' : ''}
+        • ${fmtPeso(rejectedTotal)}
+    </span>
+</div>
+`;
 }
 
 

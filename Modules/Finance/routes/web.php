@@ -8,23 +8,6 @@ use Modules\Finance\Http\Controllers\OrderController;
 use Modules\Finance\Http\Controllers\SalesController;
 
 Route::get('maindash', function () {return view('finance::maindash');})->name('finance.maindash');
-Route::get('dashboard', function () {return view('finance::dashboard');})->name('finance.dashboard');
-Route::get('/test-order', function () {return view('finance::test-order');});
-
-Route::get('invoicedash', function () {return view('finance::invoicedash');})->name('finance.invoicedash');
-Route::get('invoicedash', [InvoiceController::class, 'index'])->name('finance.invoicedash');
-Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update');    
-Route::put('/invoice/{invoice}/reject',[InvoiceController::class, 'reject'])->name('invoice.reject');       
-Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
-
-Route::get('expensesdash', [ExpensesController::class, 'index'])->name('finance.expensesdash');
-Route::get('salesdash',[SalesController::class, 'index'])->name('finance.salesdash');
-Route::get('cashflowdash', function () {return view('finance::cashflowdash');})->name('finance.cashflowdash');
-Route::get('/accountsdash', [AccountsController::class, 'index'])->name('finance.accountsdash');
-Route::post('/accounts', [AccountsController::class, 'store'])->name('finance.accounts.store');
-Route::put('/accounts/{account}', [AccountsController::class, 'update'])->name('finance.accounts.update');
-Route::delete('/accounts/{account}', [AccountsController::class, 'destroy'])->name('finance.accounts.destroy');
-
 Route::post('logout', function () {
     session()->forget([
         'employee_logged_in', 'employee_role', 'employee_id', 'employee_name',
@@ -33,3 +16,25 @@ Route::post('logout', function () {
 
     return redirect()->route('login');
 })->name('finance.logout');
+
+Route::get('dashboard', function () {return view('finance::dashboard');})->name('finance.dashboard');
+
+Route::get('/test-order', function () {return view('finance::test-order');});
+Route::get('invoicedash', function () {return view('finance::invoicedash');})->name('finance.invoicedash');
+Route::get('invoicedash', [InvoiceController::class, 'index'])->name('finance.invoicedash');
+Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update');    
+Route::put('/invoice/{invoice}/reject',[InvoiceController::class, 'reject'])->name('invoice.reject');       
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+
+Route::get('expensesdash', [ExpensesController::class, 'index'])->name('finance.expensesdash');
+Route::post('/expenses/request/{id}/status',[ExpensesController::class, 'updateStatus'])->name('expenses.status');
+
+Route::get('salesdash',[SalesController::class, 'index'])->name('finance.salesdash');
+
+Route::get('cashflowdash', function () {return view('finance::cashflowdash');})->name('finance.cashflowdash');
+
+Route::get('/accountsdash', [AccountsController::class, 'index'])->name('finance.accountsdash');
+Route::post('/accounts', [AccountsController::class, 'store'])->name('finance.accounts.store');
+Route::put('/accounts/{account}', [AccountsController::class, 'update'])->name('finance.accounts.update');
+Route::delete('/accounts/{account}', [AccountsController::class, 'destroy'])->name('finance.accounts.destroy');
+

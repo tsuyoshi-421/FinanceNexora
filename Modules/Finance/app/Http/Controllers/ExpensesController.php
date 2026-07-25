@@ -37,9 +37,35 @@ class ExpensesController extends Controller
             )
             ->get();
 
-        $procurementTotal = (float) (clone $query)
-            ->selectRaw('COALESCE(SUM(qty * unit_price), 0) as total')
+        $approvedQuery = DB::connection('procurement')
+        ->table('purchase_orders')
+        ->whereIn(DB::raw('LOWER(status)'), [
+            'approved',
+            'processing',
+            'delivered',
+            'completed',
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Approved Expense Totals
+        |--------------------------------------------------------------------------
+        */
+
+        // Approved expenses THIS MONTH
+        $thisMonthExpenses = (clone $approvedQuery)
+            ->whereMonth('order_date', now()->month)
+            ->whereYear('order_date', now()->year)
+            ->selectRaw('COALESCE(SUM(qty * unit_price),0) as total')
             ->value('total');
+
+        // Approved expenses ALL TIME
+        $procurementTotal = (clone $approvedQuery)
+            ->selectRaw('COALESCE(SUM(qty * unit_price),0) as total')
+            ->value('total');
+
+        // Overall expenses (currently only procurement exists)
+        $overallExpenses = $procurementTotal;    
 
         /*
         |--------------------------------------------------------------------------
@@ -55,20 +81,20 @@ class ExpensesController extends Controller
         };
 
         $dateFormat = match ($range) {
-    'week'  => "TO_CHAR(order_date, 'Dy')",
-    'month' => "CONCAT('Week ', EXTRACT(WEEK FROM order_date)::int)",
-    default => "TO_CHAR(order_date, 'YYYY-MM')",
-};
+            'week'  => "TO_CHAR(order_date, 'Dy')",
+            'month' => "CONCAT('Week ', EXTRACT(WEEK FROM order_date)::int)",
+            default => "TO_CHAR(order_date, 'YYYY-MM')",
+        };
 
-$monthly = (clone $query)
-    ->selectRaw("
+        $monthly = (clone $approvedQuery)
+            ->selectRaw("
         {$dateFormat} as month,
         SUM(qty * unit_price) as total
-    ")
-    ->where('order_date', '>=', $from)
-    ->groupByRaw($dateFormat)
-    ->orderByRaw('MIN(order_date)')
-    ->get();
+        ")
+        ->where('order_date', '>=', $from)
+        ->groupByRaw($dateFormat)
+        ->orderByRaw('MIN(order_date)')
+        ->get();
         /*
         |--------------------------------------------------------------------------
         | Material Purchase Requests
@@ -89,8 +115,12 @@ $monthly = (clone $query)
                 CASE
                     WHEN LOWER(status) = 'pending' THEN 0
                     WHEN LOWER(status) = 'approved' THEN 1
-                    WHEN LOWER(status) = 'rejected' THEN 2
-                    ELSE 3
+                    WHEN LOWER(status) = 'processing' THEN 2
+                    WHEN LOWER(status) = 'delivered' THEN 3
+                    WHEN LOWER(status) = 'completed' THEN 4
+                    WHEN LOWER(status) = 'rejected' THEN 5
+                    WHEN LOWER(status) = 'cancelled' THEN 6
+                    ELSE 7
                 END
             ")
             ->orderByDesc('id')
@@ -102,26 +132,30 @@ $monthly = (clone $query)
 |--------------------------------------------------------------------------
 */
 
-$statusCounts = (clone $query)
-    ->selectRaw("
-        LOWER(status) as status,
-        COUNT(*) as total
-    ")
-    ->groupByRaw("LOWER(status)")
-    ->pluck('total', 'status');
+        $statusCounts = (clone $query)
+            ->selectRaw("
+                LOWER(status) as status,
+                COUNT(*) as total
+            ")
+            ->groupByRaw("LOWER(status)")
+            ->pluck('total', 'status');
 
-$pendingCount  = $statusCounts['pending']  ?? 0;
-$approvedCount = $statusCounts['approved'] ?? 0;
-$rejectedCount = $statusCounts['rejected'] ?? 0;
-
+        $pendingCount    = $statusCounts['pending'] ?? 0;
+        $approvedCount   = $statusCounts['approved'] ?? 0;
+        $processingCount = $statusCounts['processing'] ?? 0;
+        $deliveredCount  = $statusCounts['delivered'] ?? 0;
+        $completedCount  = $statusCounts['completed'] ?? 0;
+        $rejectedCount   = $statusCounts['rejected'] ?? 0;
+        $cancelledCount  = $statusCounts['cancelled'] ?? 0;
         /*
         |--------------------------------------------------------------------------
         | Return View
         |--------------------------------------------------------------------------
         */
         $expenseData = [
-            'budgetCap' => $procurementTotal,
-
+            'expenseThisMonth' => (float)$thisMonthExpenses,
+            'budgetCap' => (float) $procurementTotal,
+            'expenseAllTime' => (float) $overallExpenses,
             'months' => $monthly
                 ->pluck('month')
                 ->values()
@@ -141,7 +175,7 @@ $rejectedCount = $statusCounts['rejected'] ?? 0;
                     'label' => 'Procurement',
                     'color' => '#4ca6ff',          // Blue card
                     'capacity' => $procurementTotal,
-                    'value' => $procurementTotal,
+                    'value' => (float)$thisMonthExpenses,
                     'prevValue' => 0,
 
                     'trend' => $monthly
@@ -154,28 +188,47 @@ $rejectedCount = $statusCounts['rejected'] ?? 0;
             ],
         ];
 
+
         return view('finance::expensesdash', [
 
             'expenseData' => $expenseData,
 
-            'expenses'           => $expenses,
-            'materialRequests'   => $materialRequests,
+            'expenses'         => $expenses,
+            'materialRequests' => $materialRequests,
 
-            'procurementTotal'   => $procurementTotal,
-            'overallExpenses'    => $procurementTotal,
+            'thisMonthExpenses' => $thisMonthExpenses,
+            'procurementTotal'  => $procurementTotal,
+            'overallExpenses'   => $overallExpenses,
             'procurementPercent' => $procurementTotal > 0 ? 100 : 0,
 
-            'labels'             => $monthly->pluck('month')->all(),
-            'totals'             => $monthly
-                                        ->pluck('total')
-                                        ->map(fn ($total) => (float) $total)
-                                        ->all(),
+            'labels' => $monthly->pluck('month')->all(),
+            'totals' => $monthly
+                            ->pluck('total')
+                            ->map(fn($total) => (float) $total)
+                            ->all(),
 
-            'range'              => $range,
+            'range' => $range,
 
-            'pendingCount'  => $pendingCount,
-    'approvedCount' => $approvedCount,
-    'rejectedCount' => $rejectedCount,
+            'pendingCount'    => $pendingCount,
+            'approvedCount'   => $approvedCount,
+            'processingCount' => $processingCount,
+            'deliveredCount'  => $deliveredCount,
+            'completedCount'  => $completedCount,
+            'rejectedCount'   => $rejectedCount,
+            'cancelledCount'  => $cancelledCount,
+        ]);
+    }
+        public function updateStatus(Request $request, $id)
+    {
+        DB::connection('procurement')
+            ->table('purchase_orders')
+            ->where('id', $id)
+            ->update([
+                'status' => strtolower($request->status)
+            ]);
+
+        return response()->json([
+            'success' => true
         ]);
     }
 }

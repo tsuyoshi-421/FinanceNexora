@@ -28,16 +28,38 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
           <h1 class="text-xl font-semibold">Overview</h1>
         </div>
 
-        <div>
-          <p class="text-muted text-xs tracking-wide">TOTAL EXPENSES THIS MONTH</p>
-          <div class="flex items-center gap-2 mt-1">
-            <span id="totalExpenses" class="text-3xl font-bold">₱0</span>
-            <span id="totalChangeBadge" class="text-xs font-semibold rounded-full px-2 py-0.5 bg-emerald-500/20 text-emerald-400">↑0%</span>
-          </div>
-          <p id="totalChangeSub" class="text-muted text-xs mt-1"></p>
-        </div>
+        <!-- Total Expenses This Month -->
+              <div>
+                  <p class="text-muted text-xs tracking-wide">TOTAL EXPENSES THIS MONTH</p>
+                  <div class="flex items-center gap-2 mt-1">
+                      <span id="totalExpenses" class="text-3xl font-bold"></span>
+                      <span id="totalChangeBadge"
+                            class="text-xs font-semibold rounded-full px-2 py-0.5 bg-emerald-500/20 text-emerald-400">
+                          ↑0%
+                      </span>
+                  </div>
+                  <p id="totalChangeSub" class="text-muted text-xs mt-1"></p>
+              </div>
 
-        <div>
+              <!-- Total Expenses All Time -->
+              
+                    <div class="mt-5">
+                        <p class="text-muted text-xs tracking-wide">TOTAL EXPENSES ALL TIME</p>
+
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="totalExpensesAllTime" class="text-3xl font-bold"></span>
+
+                            <span id="totalAllTimeBadge"
+                                class="text-xs font-semibold rounded-full px-2 py-0.5 bg-blue-500/20 text-blue-400">
+                                ALL TIME
+                            </span>
+                        </div>
+
+                        <p id="totalAllTimeSub" class="text-muted text-xs mt-1">
+                            Total approved procurement expenses
+                        </p>
+                    </div>
+                <div>
           <div class="flex items-center justify-between mb-1">
             <p class="text-muted text-xs tracking-wide">BUDGET USED</p>
           </div>
@@ -97,30 +119,58 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
         </div>
 
         <!-- Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
 
-            <div class="bg-navy-700 rounded-xl p-5">
-                <div class="text-sm text-muted">Pending</div>
-                <div class="text-3xl font-bold text-yellow-400 mt-2">
-                    {{ $pendingCount }}
-                </div>
-            </div>
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Pending</div>
+              <div class="text-2xl font-bold text-yellow-400">
+                  {{ $pendingCount }}
+              </div>
+          </div>
 
-            <div class="bg-navy-700 rounded-xl p-5">
-                <div class="text-sm text-muted">Approved</div>
-                <div class="text-3xl font-bold text-emerald-400 mt-2">
-                    {{ $approvedCount }}
-                </div>
-            </div>
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Approved</div>
+              <div class="text-2xl font-bold text-emerald-400">
+                  {{ $approvedCount }}
+              </div>
+          </div>
 
-            <div class="bg-navy-700 rounded-xl p-5">
-                <div class="text-sm text-muted">Rejected</div>
-                <div class="text-3xl font-bold text-red-400 mt-2">
-                    {{ $rejectedCount }}
-                </div>
-            </div>
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Processing</div>
+              <div class="text-2xl font-bold text-emerald-400">
+                  {{ $processingCount }}
+              </div>
+          </div>
 
-        </div>
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Delivered</div>
+              <div class="text-2xl font-bold text-emerald-400">
+                  {{ $deliveredCount }}
+              </div>
+          </div>
+
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Completed</div>
+              <div class="text-2xl font-bold text-emerald-400">
+                  {{ $completedCount }}
+              </div>
+          </div>
+
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Rejected</div>
+              <div class="text-2xl font-bold text-red-400">
+                  {{ $rejectedCount }}
+              </div>
+          </div>
+
+          <div class="bg-navy-700 rounded-xl p-4">
+              <div class="text-sm text-muted">Cancelled</div>
+              <div class="text-2xl font-bold text-red-400">
+                  {{ $cancelledCount }}
+              </div>
+          </div>
+
+      </div>
 
         <!-- Requests -->
         <h4 class="text-white font-semibold mb-4">
@@ -183,29 +233,33 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
 
               <div>
 
-                  @if(strtolower($request->status) == 'pending')
+                 @php
+                  $status = strtolower($request->status);
+                  @endphp
 
-                      <span class="px-4 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm">
-                          Pending
-                      </span>
+                  @if($status == 'pending')
 
-                  @elseif(strtolower($request->status) == 'approved')
+                  <span class="px-4 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm">
+                      Pending
+                  </span>
 
-                      <span class="px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-sm">
-                          Approved
-                      </span>
+                  @elseif(in_array($status, ['approved','processing','delivered','completed']))
 
-                  @elseif(strtolower($request->status) == 'rejected')
+                  <span class="px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-sm">
+                      {{ ucfirst($status) }}
+                  </span>
 
-                      <span class="px-4 py-1 rounded-full bg-red-500/20 text-red-400 text-sm">
-                          Rejected
-                      </span>
+                  @elseif(in_array($status, ['rejected','cancelled']))
+
+                  <span class="px-4 py-1 rounded-full bg-red-500/20 text-red-400 text-sm">
+                      {{ ucfirst($status) }}
+                  </span>
 
                   @else
 
-                      <span class="px-4 py-1 rounded-full bg-gray-500/20 text-gray-300 text-sm">
-                          {{ $request->status }}
-                      </span>
+                  <span class="px-4 py-1 rounded-full bg-gray-500/20 text-gray-300 text-sm">
+                      {{ ucfirst($request->status) }}
+                  </span>
 
                   @endif
 
@@ -237,6 +291,9 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
 let expenseData = {
     categories: [],
     budgetCap: 0,
+    expenseThisMonth: 0,
+    expenseAllTime: 0,
+
     months: [],
     rangeOptions: [
         "LAST 6 MONTHS",
@@ -248,7 +305,7 @@ let expenseData = {
 };
 
 const backendData = @json($expenseData);
-
+console.log(backendData);
 setExpenseData(backendData);
 
 document.getElementById("rangeBtnLabel").textContent =
@@ -265,9 +322,9 @@ function setExpenseData(data) {
       key: c.key || 'unknown',
       label: c.label || 'Unknown Category',
       color: c.color || '#4ca6ff',
-      capacity: typeof c.capacity === 'number' && !isNaN(c.capacity) && c.capacity > 0 ? c.capacity : 0,
-      value: typeof c.value === 'number' && !isNaN(c.value) && c.value >= 0 ? c.value : 0,
-      prevValue: typeof c.prevValue === 'number' && !isNaN(c.prevValue) && c.prevValue >= 0 ? c.prevValue : 0,
+      capacity: Number(c.capacity || 0),
+      value: Number(c.value || 0),
+      prevValue: Number(c.prevValue || 0),
       trend: Array.isArray(c.trend) && c.trend.length > 0 ? 
         c.trend.map(v => typeof v === 'number' && !isNaN(v) && v >= 0 ? v : 0) : []
     }));
@@ -275,11 +332,9 @@ function setExpenseData(data) {
     expenseData.categories = [];
   }
   
-  if (typeof data.budgetCap === 'number' && !isNaN(data.budgetCap) && data.budgetCap > 0) {
-    expenseData.budgetCap = data.budgetCap;
-  } else {
-    expenseData.budgetCap = 0;
-  }
+  expenseData.budgetCap = Number(data.budgetCap || 0);
+expenseData.expenseThisMonth = Number(data.expenseThisMonth || 0);
+expenseData.expenseAllTime = Number(data.expenseAllTime || 0);
   
   if (data.months && Array.isArray(data.months) && data.months.length > 0) {
     expenseData.months = data.months.map(m => String(m).trim());
@@ -317,18 +372,42 @@ function renderTotals(){
   if (cats.length === 0) {
     document.getElementById("totalExpenses").textContent = fmtPeso(0);
     document.getElementById("totalChangeBadge").textContent = "0%";
-    document.getElementById("totalChangeBadge").className = "text-xs font-semibold rounded-full px-2 py-0.5 bg-emerald-500/20 text-emerald-400";
+    document.getElementById("totalChangeBadge").className =
+        "text-xs font-semibold rounded-full px-2 py-0.5 bg-emerald-500/20 text-emerald-400";
     document.getElementById("totalChangeSub").textContent = "";
+
+    // All Time
+    document.getElementById("totalExpensesAllTime").textContent = fmtPeso(0);
+    document.getElementById("totalAllTimeBadge").textContent = "ALL TIME";
+    document.getElementById("totalAllTimeBadge").className =
+        "text-xs font-semibold rounded-full px-2 py-0.5 bg-blue-500/20 text-blue-400";
+    document.getElementById("totalAllTimeSub").textContent =
+        "Total approved procurement expenses";
+
     document.getElementById("budgetBar").style.width = "0%";
     document.getElementById("budgetLabel").textContent = "₱0 of ₱0";
     document.getElementById("budgetPct").textContent = "0%";
+
     return;
-  }
-  
-  const total = cats.reduce((s,c) => s + c.value, 0);
-  const prevTotal = cats.reduce((s,c) => s + c.prevValue, 0);
-  const diff = total - prevTotal;
-  const pct = prevTotal > 0 ? (diff / prevTotal) * 100 : 0;
+}
+
+const prevTotal = cats.reduce((s,c) => s + c.prevValue, 0);
+const total = expenseData.expenseThisMonth;
+const overall = expenseData.expenseAllTime;
+
+// All Time Expenses
+document.getElementById("totalExpensesAllTime").textContent = fmtPeso(overall);
+
+document.getElementById("totalAllTimeBadge").textContent = "ALL TIME";
+document.getElementById("totalAllTimeBadge").className =
+    "text-xs font-semibold rounded-full px-2 py-0.5 bg-blue-500/20 text-blue-400";
+
+document.getElementById("totalAllTimeSub").textContent =
+    "Total approved procurement expenses";
+
+const diff = total - prevTotal;
+const pct = prevTotal > 0 ? (diff / prevTotal) * 100 : 0;
+
   const up = diff >= 0;
 
   document.getElementById("totalExpenses").textContent = fmtPeso(total);
@@ -340,9 +419,14 @@ function renderTotals(){
   document.getElementById("totalChangeSub").textContent =
     diff !== 0 ? `${fmtPeso(Math.abs(diff))} ${up ? "higher" : "lower"} than last month` : "No change from last month";
 
-  const usedPct = expenseData.budgetCap > 0 ? Math.min(100, (total / expenseData.budgetCap) * 100) : 0;
-  document.getElementById("budgetBar").style.width = usedPct + "%";
-  document.getElementById("budgetLabel").textContent = `${fmtPeso(total)} of ${fmtPeso(expenseData.budgetCap)}`;
+  const usedPct = expenseData.budgetCap > 0
+    ? Math.min(100, (overall / expenseData.budgetCap) * 100)
+    : 0;
+
+    document.getElementById("budgetBar").style.width = usedPct + "%";
+
+    document.getElementById("budgetLabel").textContent =
+    `${fmtPeso(overall)} of ${fmtPeso(expenseData.budgetCap)}`;
   document.getElementById("budgetPct").textContent = Math.round(usedPct) + "%";
 }
 
@@ -600,6 +684,29 @@ window.addEventListener("resize", () => renderTrendChart());
 
 if (expenseData.categories.length === 0) {
   renderAll();
+}
+
+function updateRequestStatus(id, status)
+{
+    if (!confirm(`Mark this request as ${status}?`))
+        return;
+
+    fetch(`/finance/expenses/request/${id}/status`, {
+        method: "POST",
+        headers: {
+            "Content-Type":"application/json",
+            "X-CSRF-TOKEN":"{{ csrf_token() }}"
+        },
+        body: JSON.stringify({
+            status: status
+        })
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        if(data.success){
+            location.reload();
+        }
+    });
 }
 </script>
 

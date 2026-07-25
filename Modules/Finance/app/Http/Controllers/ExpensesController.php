@@ -5,6 +5,7 @@ namespace Modules\Finance\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Modules\Finance\Models\Account;
 
 class ExpensesController extends Controller
 {
@@ -58,14 +59,43 @@ class ExpensesController extends Controller
             ->whereYear('order_date', now()->year)
             ->selectRaw('COALESCE(SUM(qty * unit_price),0) as total')
             ->value('total');
+        $thisMonthLiabilities = Account::where('account_type', 'Liability')
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('balance');
 
+        $thisMonthExpenses += $thisMonthLiabilities;            
+             // Approved expenses LAST MONTH
+        $previousMonth = now()->copy()->subMonth();
+
+        $previousMonthExpense = (clone $approvedQuery)
+            ->whereMonth('order_date', $previousMonth->month)
+            ->whereYear('order_date', $previousMonth->year)
+            ->selectRaw('COALESCE(SUM(qty * unit_price),0) as total')
+            ->value('total');
+
+        $previousMonthLiabilities = Account::where('account_type', 'Liability')
+            ->whereMonth('created_at', $previousMonth->month)
+            ->whereYear('created_at', $previousMonth->year)
+            ->sum('balance');
+
+        $previousMonthExpense += $previousMonthLiabilities;
+       
         // Approved expenses ALL TIME
         $procurementTotal = (clone $approvedQuery)
             ->selectRaw('COALESCE(SUM(qty * unit_price),0) as total')
             ->value('total');
+        /*
+|--------------------------------------------------------------------------
+| Liabilities
+|--------------------------------------------------------------------------
+*/
 
+$liabilityTotal = Account::where('account_type', 'Liability')
+    ->sum('balance');
+        
         // Overall expenses (currently only procurement exists)
-        $overallExpenses = $procurementTotal;    
+        $overallExpenses = $procurementTotal + $liabilityTotal;
 
         /*
         |--------------------------------------------------------------------------
@@ -154,6 +184,7 @@ class ExpensesController extends Controller
         */
         $expenseData = [
             'expenseThisMonth' => (float)$thisMonthExpenses,
+            'previousMonthExpense' => (float)$previousMonthExpense,
             'budgetCap' => (float) $procurementTotal,
             'expenseAllTime' => (float) $overallExpenses,
             'months' => $monthly
@@ -173,16 +204,22 @@ class ExpensesController extends Controller
                 [
                     'key' => 'procurement',
                     'label' => 'Procurement',
-                    'color' => '#4ca6ff',          // Blue card
-                    'capacity' => $procurementTotal,
-                    'value' => (float)$thisMonthExpenses,
-                    'prevValue' => 0,
-
-                    'trend' => $monthly
-                        ->pluck('total')
-                        ->map(fn ($total) => (float) $total)
-                        ->values()
-                        ->all(),
+                    'color' => '#4ca6ff',
+                    'capacity' => $overallExpenses,
+                    'value' => (float)$procurementTotal,
+                    'percent' => $overallExpenses > 0
+                        ? round(($procurementTotal / $overallExpenses) * 100)
+                        : 0,
+                ],
+                [
+                    'key' => 'liability',
+                    'label' => 'Liabilities',
+                    'color' => '#ef4444',
+                    'capacity' => $overallExpenses,
+                    'value' => (float)$liabilityTotal,
+                    'percent' => $overallExpenses > 0
+                        ? round(($liabilityTotal / $overallExpenses) * 100)
+                        : 0,
                 ],
 
             ],
@@ -197,9 +234,9 @@ class ExpensesController extends Controller
             'materialRequests' => $materialRequests,
 
             'thisMonthExpenses' => $thisMonthExpenses,
+            'liabilityTotal' => $liabilityTotal,
             'procurementTotal'  => $procurementTotal,
             'overallExpenses'   => $overallExpenses,
-            'procurementPercent' => $procurementTotal > 0 ? 100 : 0,
 
             'labels' => $monthly->pluck('month')->all(),
             'totals' => $monthly

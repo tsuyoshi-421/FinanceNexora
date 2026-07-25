@@ -308,6 +308,9 @@ const backendData = @json($expenseData);
 console.log(backendData);
 setExpenseData(backendData);
 
+
+console.log(expenseData);
+
 document.getElementById("rangeBtnLabel").textContent =
     expenseData.selectedRange;
 
@@ -332,9 +335,13 @@ function setExpenseData(data) {
     expenseData.categories = [];
   }
   
-  expenseData.budgetCap = Number(data.budgetCap || 0);
-expenseData.expenseThisMonth = Number(data.expenseThisMonth || 0);
-expenseData.expenseAllTime = Number(data.expenseAllTime || 0);
+    expenseData.budgetCap = Number(data.budgetCap || 0);
+    expenseData.expenseThisMonth = Number(data.expenseThisMonth || 0);
+    expenseData.previousMonthExpense = Number(data.previousMonthExpense || 0);
+    expenseData.expenseAllTime = Number(data.expenseAllTime || 0);
+
+    console.log("This Month:", expenseData.expenseThisMonth);
+console.log("Previous Month:", expenseData.previousMonthExpense);
   
   if (data.months && Array.isArray(data.months) && data.months.length > 0) {
     expenseData.months = data.months.map(m => String(m).trim());
@@ -391,16 +398,12 @@ function renderTotals(){
     return;
 }
 
-const prevTotal = cats.reduce((s,c) => s + c.prevValue, 0);
 const total = expenseData.expenseThisMonth;
+const prevTotal = expenseData.previousMonthExpense;
 const overall = expenseData.expenseAllTime;
 
-// All Time Expenses
-document.getElementById("totalExpensesAllTime").textContent = fmtPeso(overall);
-
-document.getElementById("totalAllTimeBadge").textContent = "ALL TIME";
-document.getElementById("totalAllTimeBadge").className =
-    "text-xs font-semibold rounded-full px-2 py-0.5 bg-blue-500/20 text-blue-400";
+document.getElementById("totalExpensesAllTime").textContent =
+    fmtPeso(overall);
 
 document.getElementById("totalAllTimeSub").textContent =
     "Total approved procurement expenses";

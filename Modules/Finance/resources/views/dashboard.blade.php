@@ -182,29 +182,12 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
     </div>
 
     <div class="bg-navy-800 rounded-xl p-5">
-      <h3 class="text-lg font-semibold mb-4">Activities</h3>
-      <div class="space-y-3 text-sm" id="activitiesCounters"></div>
+      <h3 class="text-lg font-semibold mb-4">Accounts</h3>
+      <div class="space-y-3 text-sm" id="accountsCounters"></div>
     </div>
 
   </div>
 
-  <div class="bg-navy-800 rounded-xl p-5">
-    <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
-    <div class="overflow-x-auto min-h-[220px]">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="text-muted text-left border-b border-navy-600">
-            <th class="py-2 pr-4">Date</th>
-            <th class="py-2 pr-4">Description</th>
-            <th class="py-2 pr-4">Category</th>
-            <th class="py-2 pr-4">Amount</th>
-            <th class="py-2 pr-4">Status</th>
-          </tr>
-        </thead>
-        <tbody id="activityBody"></tbody>
-      </table>
-    </div>
-  </div>
 
 </div>
 
@@ -588,19 +571,28 @@ function renderInvoiceTrendChart(){
   });
 }
 
-let activitiesCountData = [
-  { label: "Assets", count: 0 },
-  { label: "Liabilities", count: 0 },
-  { label: "Equity", count: 0 },
+let accountsCountData = [
+    {
+        label: "Assets",
+        count: {{ $assetCount }}
+    },
+    {
+        label: "Liabilities",
+        count: {{ $liabilityCount }}
+    },
+    {
+        label: "Equity",
+        count: {{ $equityCount }}
+    }
 ];
 
-function setActivitiesCountData(data){
-  activitiesCountData = data;
-  renderActivitiesCounters();
+function setaccountsCountData(data){
+  accountsCountData = data;
+  renderaccountsCounters();
 }
 
-function renderActivitiesCounters(){
-  document.getElementById("activitiesCounters").innerHTML = activitiesCountData.map(item => `
+function renderaccountsCounters(){
+  document.getElementById("accountsCounters").innerHTML = accountsCountData.map(item => `
     <div class="flex items-center justify-between bg-navy-700/40 rounded-lg px-4 py-3">
       <span class="text-muted">${item.label}</span>
       <span class="text-xl font-bold">${item.count}</span>
@@ -612,34 +604,6 @@ const statusStyles = {
   Pending: "bg-amber-500/90 text-white",
 };
 
-let activityData = [];
-
-function setActivityData(data){
-  activityData = data;
-  renderActivity();
-}
-
-
-function renderActivity(){
-  const tbody = document.getElementById("activityBody");
-
-  if (!activityData || activityData.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="5" class="py-16 text-center text-muted">No recent activity yet</td>
-      </tr>`;
-    return;
-  }
-
-  tbody.innerHTML = activityData.map(a => `
-    <tr class="border-b border-navy-700/60">
-      <td class="py-2 pr-4 text-muted">${a.date}</td>
-      <td class="py-2 pr-4">${a.desc}</td>
-      <td class="py-2 pr-4 text-muted">${a.category}</td>
-      <td class="py-2 pr-4">${fmtPeso(a.amount)}</td>
-      <td class="py-2 pr-4"><span class="inline-flex items-center justify-center text-xs font-semibold rounded-md px-2 py-1 ${statusStyles[a.status] || ''}">${a.status}</span></td>
-    </tr>`).join("");
-}
 
 function renderAllCharts(){
   renderCashFlowChart();
@@ -654,8 +618,7 @@ requestAnimationFrame(() => {
   renderInvoicesCard();
   renderMonthlyRevenue();
   renderInvoiceTrendChart();
-  renderActivitiesCounters();
-  renderActivity();
+  renderaccountsCounters();
 });
 window.addEventListener("resize", renderAllCharts);
 </script>

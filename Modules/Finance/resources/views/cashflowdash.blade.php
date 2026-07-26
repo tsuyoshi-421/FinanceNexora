@@ -228,7 +228,7 @@ function fmtChange(pct){
 
 let cashFlowData = {
   cashOnHand: { amount: 0, changePct: null },
-  topline: { inflow: 0, outflow: 0, net: 0, changes: { inflow: null, outflow: null, net: null } },
+  topline: { inflow: 0, outflow: {{ $cashOutflow }}, net: 0, changes: { inflow: null, outflow: null, net: null } },
   trend: { months: [], inflow: [], outflow: [] },
   summary: { beginningBalance: 0, inflow: 0, outflow: 0 },
   activity: [],

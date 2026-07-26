@@ -6,6 +6,8 @@ use Modules\Finance\Http\Controllers\ExpensesController;
 use Modules\Finance\Http\Controllers\AccountsController;
 use Modules\Finance\Http\Controllers\OrderController;
 use Modules\Finance\Http\Controllers\SalesController;
+use Modules\Finance\Http\Controllers\DashboardController;
+use Modules\Finance\Http\Controllers\CashFlowController;
 
 Route::get('maindash', function () {return view('finance::maindash');})->name('finance.maindash');
 Route::post('logout', function () {
@@ -13,11 +15,11 @@ Route::post('logout', function () {
         'employee_logged_in', 'employee_role', 'employee_id', 'employee_name',
         'employee_email', 'employee_department', 'employee_client_id',
     ]);
-
     return redirect()->route('login');
 })->name('finance.logout');
 
 Route::get('dashboard', function () {return view('finance::dashboard');})->name('finance.dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('finance.dashboard');
 
 Route::get('/test-order', function () {return view('finance::test-order');});
 Route::get('invoicedash', function () {return view('finance::invoicedash');})->name('finance.invoicedash');
@@ -32,6 +34,7 @@ Route::post('/expenses/request/{id}/status',[ExpensesController::class, 'updateS
 Route::get('salesdash',[SalesController::class, 'index'])->name('finance.salesdash');
 
 Route::get('cashflowdash', function () {return view('finance::cashflowdash');})->name('finance.cashflowdash');
+Route::get('/cashflowdash', [CashFlowController::class, 'index'])->name('finance.cashflowdash');
 
 Route::get('/accountsdash', [AccountsController::class, 'index'])->name('finance.accountsdash');
 Route::post('/accounts', [AccountsController::class, 'store'])->name('finance.accounts.store');

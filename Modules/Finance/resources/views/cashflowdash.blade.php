@@ -69,7 +69,9 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
         </div>
       </div>
-      <div class="text-2xl font-semibold" id="cfNet">₱0</div>
+      <div class="text-2xl font-semibold" id="cfNet">
+    ₱{{ number_format($netCashFlow, 0) }}
+        </div>
       <small class="text-muted text-xs">This month</small>
       <small id="cfNetChange" class="text-emerald-400"></small>
     </div>
@@ -99,10 +101,7 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
     <div class="bg-navy-800 rounded-xl p-5">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-lg font-semibold">Cash Flow Summary</h3>
-        <select class="bg-navy-700 text-sm rounded-lg px-3 py-2 outline-none">
-          <option>This month</option>
-          <option>Last month</option>
-        </select>
+          This month
       </div>
       <div class="space-y-3 text-sm">
         <div class="flex justify-between text-muted">
@@ -143,81 +142,15 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
 
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-
-    <div class="lg:col-span-1 bg-navy-800 rounded-xl p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">Cash Flow Statement</h3>
-        <select class="bg-navy-700 text-sm rounded-lg px-3 py-2 outline-none">
-          <option>This month</option>
-          <option>Last month</option>
-        </select>
-      </div>
-      <div class="overflow-x-auto min-h-[140px]">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="text-muted text-left border-b border-navy-600">
-              <th class="py-2 pr-2">Category</th>
-              <th class="py-2 pr-2">Inflow</th>
-              <th class="py-2 pr-2">Outflow</th>
-              <th class="py-2 pr-2">Net</th>
-            </tr>
-          </thead>
-          <tbody id="cfStatementBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="bg-navy-800 rounded-xl p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">Upcoming Cash Outflow</h3>
-        <select class="bg-navy-700 text-sm rounded-lg px-3 py-2 outline-none">
-          <option>Next 30 days</option>
-          <option>Next 7 days</option>
-        </select>
-      </div>
-      <ul id="cfUpcomingList" class="space-y-3 text-sm min-h-[140px]"></ul>
-    </div>
-
-
-    <div class="bg-navy-800 rounded-xl p-5 flex flex-col">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">Cash Position</h3>
-        <select class="bg-navy-700 text-sm rounded-lg px-3 py-2 outline-none">
-          <option>This month</option>
-          <option>Last month</option>
-        </select>
-      </div>
-      <div class="space-y-2 text-sm flex-1">
-        <div class="flex justify-between">
-          <span class="text-muted">Cash on Hand (start)</span>
-          <span class="font-medium" id="cfPosStart">₱0</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-muted">Net Cash Flow</span>
-          <span class="font-medium" id="cfPosNet">₱0</span>
-        </div>
-        <div class="flex justify-between bg-navy-700 rounded-lg px-3 py-2 mt-2">
-          <span class="text-muted">Cash on Hand (end)</span>
-          <span class="font-semibold text-brand" id="cfPosEnd">₱0</span>
-        </div>
-      </div>
-      <button onclick="viewCashFlowReport()"
-              class="mt-4 flex items-center justify-center gap-2 bg-brand hover:brightness-110 transition rounded-lg px-4 py-2 text-sm font-medium">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
-        View Cash Flow Report
-      </button>
-    </div>
-
-  </div>
-
 </div>
 
 <script>
 
-function fmtPeso(n){ 
-  if (typeof n !== 'number' || isNaN(n) || n < 0) n = 0;
-  return "₱" + Math.round(n).toLocaleString(); 
+function fmtPeso(n){
+    if (typeof n !== 'number' || isNaN(n)) n = 0;
+
+    const sign = n < 0 ? "-" : "";
+    return sign + "₱" + Math.abs(Math.round(n)).toLocaleString();
 }
 
 function fmtChange(pct){
@@ -227,15 +160,37 @@ function fmtChange(pct){
 }
 
 let cashFlowData = {
-  cashOnHand: { amount: 0, changePct: null },
-  topline: { inflow: 0, outflow: {{ $cashOutflow }}, net: 0, changes: { inflow: null, outflow: null, net: null } },
-  trend: { months: [], inflow: [], outflow: [] },
-  summary: { beginningBalance: 0, inflow: 0, outflow: 0 },
-  activity: [],
-  statement: [],
-  upcoming: []
-};
+    cashOnHand: {
+        amount: {{ $cashOnHand }},
+        changePct: null
+    },
 
+    topline: {
+        inflow: {{ $cashInflow }},
+        outflow: {{ $cashOutflow }},
+        net: {{ $netCashFlow }},
+        changes: {
+            inflow: null,
+            outflow: null,
+            net: null
+        }
+    },
+
+    summary: {
+        beginningBalance: {{ $beginningCashBalance }},
+        inflow: {{ $cashInflow }},
+        outflow: {{ $cashOutflow }}
+    },
+
+    activity: [],
+    statement: [],
+    upcoming: [],
+    trend: {
+        months: [],
+        inflow: [],
+        outflow: []
+    }
+};
 function setCashFlowData(data) {
   if (!data || typeof data !== 'object') {
     console.warn('Invalid cash flow data received');
@@ -328,6 +283,18 @@ function renderTopline(){
   document.getElementById("cfOutflow").textContent = fmtPeso(d.outflow);
   document.getElementById("cfNet").textContent = fmtPeso(d.net);
 
+  const netEl = document.getElementById("cfNet");
+
+netEl.textContent = fmtPeso(d.net);
+
+if (d.net >= 0) {
+    netEl.classList.remove("text-red-400");
+    netEl.classList.add("text-green-400");
+} else {
+    netEl.classList.remove("text-green-400");
+    netEl.classList.add("text-red-400");
+}
+
   const setChange = (id, pct) => {
     const el = document.getElementById(id);
     if (pct === null) { 
@@ -364,16 +331,23 @@ function renderSummary() {
   const { beginningBalance, inflow, outflow } = cashFlowData.summary;
   const net = inflow - outflow;
   const ending = beginningBalance + net;
-
+  
   document.getElementById("cfSummaryBeginning").textContent = fmtPeso(beginningBalance);
   document.getElementById("cfSummaryInflow").textContent = "+ " + fmtPeso(inflow);
   document.getElementById("cfSummaryOutflow").textContent = "- " + fmtPeso(outflow);
-  document.getElementById("cfSummaryNet").textContent = fmtPeso(net);
   document.getElementById("cfSummaryEnding").textContent = fmtPeso(ending);
+  const summaryNet = document.getElementById("cfSummaryNet");
 
-  document.getElementById("cfPosStart").textContent = fmtPeso(beginningBalance);
-  document.getElementById("cfPosNet").textContent = fmtPeso(net);
-  document.getElementById("cfPosEnd").textContent = fmtPeso(ending);
+    summaryNet.textContent = fmtPeso(net);
+
+    if (net >= 0) {
+        summaryNet.classList.remove("text-red-400");
+        summaryNet.classList.add("text-emerald-400");
+    } else {
+        summaryNet.classList.remove("text-emerald-400");
+        summaryNet.classList.add("text-red-400");
+    }
+  
 }
 
 function setActivityBreakdown(segments){
@@ -439,33 +413,6 @@ function setCashFlowStatement(rows){
   renderStatement();
 }
 
-function renderStatement() {
-  const rows = cashFlowData.statement;
-  if (rows.length === 0) {
-    document.getElementById("cfStatementBody").innerHTML = 
-      '<tr><td colspan="4" class="text-center text-muted py-4">No statement data</td></tr>';
-    return;
-  }
-  
-  const totalInflow = rows.reduce((s, r) => s + r.inflow, 0);
-  const totalOutflow = rows.reduce((s, r) => s + r.outflow, 0);
-
-  const body = document.getElementById("cfStatementBody");
-  body.innerHTML = rows.map(r => `
-    <tr class="border-b border-navy-600/60">
-      <td class="py-2 pr-2 flex items-center gap-2 text-muted">${statementIcons[r.icon] || ""} ${r.category}</td>
-      <td class="py-2 pr-2 text-emerald-400">${fmtPeso(r.inflow)}</td>
-      <td class="py-2 pr-2 text-red-400">${fmtPeso(r.outflow)}</td>
-      <td class="py-2 pr-2 text-brand">${fmtPeso(r.inflow - r.outflow)}</td>
-    </tr>`).join("") + `
-    <tr>
-      <td class="py-2 pr-2 font-semibold">Total</td>
-      <td class="py-2 pr-2 font-semibold text-emerald-400">${fmtPeso(totalInflow)}</td>
-      <td class="py-2 pr-2 font-semibold text-red-400">${fmtPeso(totalOutflow)}</td>
-      <td class="py-2 pr-2 font-semibold text-brand">${fmtPeso(totalInflow - totalOutflow)}</td>
-    </tr>`;
-}
-
 function setUpcomingOutflows(rows){
   cashFlowData.upcoming = Array.isArray(rows) ? rows.map(r => ({
     label: r.label || 'Unknown',
@@ -474,23 +421,6 @@ function setUpcomingOutflows(rows){
     due: r.due || 'N/A'
   })) : [];
   renderUpcoming();
-}
-
-function renderUpcoming() {
-  const items = cashFlowData.upcoming;
-  document.getElementById("cfUpcomingList").innerHTML = items.length > 0 ?
-    items.map(o => `
-      <li class="flex items-center gap-3">
-        <span class="w-8 h-8 rounded-lg bg-navy-700 flex items-center justify-center text-brand shrink-0">${statementIcons[o.icon] || ""}</span>
-        <div class="flex-1">
-          <p>${o.label}</p>
-        </div>
-        <div class="text-right">
-          <p class="font-medium">${fmtPeso(o.amount)}</p>
-          <p class="text-red-400 text-xs">${o.due}</p>
-        </div>
-      </li>`).join("") :
-    '<li class="text-center text-muted text-sm py-4">No upcoming outflows</li>';
 }
 
 function renderTrendChart() {
@@ -575,52 +505,11 @@ function renderTrendChart() {
   });
 }
 
-function viewCashFlowReport() {
-  const { beginningBalance, inflow, outflow } = cashFlowData.summary;
-  const net = inflow - outflow;
-  const ending = beginningBalance + net;
-
-  const lines = [];
-  lines.push("CASH FLOW REPORT");
-  lines.push(`Generated: ${new Date().toLocaleString()}`);
-  lines.push("");
-  lines.push("SUMMARY");
-  lines.push(`Beginning Cash Balance,${beginningBalance}`);
-  lines.push(`Cash Inflow,${inflow}`);
-  lines.push(`Cash Outflow,${outflow}`);
-  lines.push(`Net Cash Flow,${net}`);
-  lines.push(`Ending Cash Balance,${ending}`);
-  lines.push("");
-  lines.push("CASH FLOW STATEMENT");
-  lines.push("Category,Inflow,Outflow,Net");
-  cashFlowData.statement.forEach(r => {
-    lines.push(`${r.category},${r.inflow},${r.outflow},${r.inflow - r.outflow}`);
-  });
-  lines.push("");
-  lines.push("UPCOMING CASH OUTFLOW");
-  lines.push("Item,Amount,Due");
-  cashFlowData.upcoming.forEach(o => {
-    lines.push(`${o.label},${o.amount},${o.due}`);
-  });
-
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `cash_flow_report_${new Date().toISOString().slice(0,10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
 function renderCashFlowDashboard() {
   renderCashOnHand();
   renderTopline();
   renderSummary();
   renderActivityDonut();
-  renderStatement();
-  renderUpcoming();
   renderTrendChart();
 }
 

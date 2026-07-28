@@ -339,32 +339,7 @@
 
                 </div>
 
-                <!-- Amount -->
-                <div>
-
-                    <label class="block text-sm text-muted mb-1">
-                        Invoice Amount
-                    </label>
-
-                    <div class="relative">
-
-                        <span class="absolute left-3 top-2.5 text-muted">
-                            ₱
-                        </span>
-
-                        <input
-                            id="editAmount"
-                            
-                            name="invoice_amount"
-                            readonly
-
-                            type="number"
-                            step="0.01"
-                            class="w-full bg-navy-700 border border-navy-600 rounded-lg pl-8 pr-3 py-2 text-white">
-
-                    </div>
-
-                </div>
+            
                 <!-- Paid Amount -->
                 <div>
 
@@ -405,38 +380,7 @@
                         class="w-full bg-navy-700 border border-navy-600 rounded-lg px-3 py-2 text-white">
 
                 </div>
-                    <!-- Payment Details -->
-                    <div>
-
-                        <label class="block text-sm text-muted mb-1">
-                            Payment Details
-                        </label>
-
-                        <input
-                            id="editPaymentDetails"
-                            name="payment_details"
-                            type="text"
-                            placeholder="Bank / GCash / Maya Account"
-                            class="w-full bg-navy-700 border border-navy-600 rounded-lg px-3 py-2 text-white">
-
-                    </div>
-
-
-                    <!-- Reference Number -->
-                    <div>
-
-                        <label class="block text-sm text-muted mb-1">
-                            Reference Number
-                        </label>
-
-                        <input
-                            id="editReferenceNumber"
-                            name="reference_number"
-                            type="text"
-                            placeholder="Transaction Reference"
-                            class="w-full bg-navy-700 border border-navy-600 rounded-lg px-3 py-2 text-white">
-
-                    </div>
+                   
                 <!-- Payment Status -->
                 <div>
 
@@ -835,7 +779,6 @@ function openEditModal(id) {
 
     document.getElementById("editInvoiceId").value = invoice.id;
     document.getElementById("editClient").value = invoice.client;
-    document.getElementById("editAmount").value =getInvoiceAmount(invoice);
     document.getElementById("editPaidAmount").value = invoice.paid_amount;
     document.getElementById("editStatus").value = invoice.status;
     document.getElementById("editIssue").value =
@@ -846,12 +789,6 @@ document.getElementById("editDue").value =
 
 document.getElementById("editPaymentMethod").value =
     invoice.payment_method ?? "";
-
-document.getElementById("editPaymentDetails").value =
-    invoice.payment_details ?? "";
-
-document.getElementById("editReferenceNumber").value =
-    invoice.reference_number ?? "";
 
 document.getElementById("editPaymentStatus").value =
     invoice.payment_status ?? "Unpaid";

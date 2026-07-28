@@ -242,6 +242,17 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
                   <span class="px-4 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm">
                       Pending
                   </span>
+                  <div class="flex gap-2 mt-3">
+                    <button onclick="updateRequestStatus({{ $request->id }}, 'approved')"
+                            class="px-3 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs">
+                        Approve
+                    </button>
+
+                    <button onclick="updateRequestStatus({{ $request->id }}, 'rejected')"
+                            class="px-3 py-1 rounded bg-red-500/20 text-red-400 text-xs">
+                        Reject
+                    </button>
+                </div>
 
                   @elseif(in_array($status, ['approved','processing','delivered','completed']))
 

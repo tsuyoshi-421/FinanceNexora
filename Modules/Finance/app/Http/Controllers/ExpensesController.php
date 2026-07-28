@@ -11,14 +11,10 @@ class ExpensesController extends Controller
 {
     public function index(Request $request)
     {
-        
-    
-
         $range = $request->string('range', '6months')->toString();
 
         $query = DB::connection('procurement')
             ->table('purchase_orders');
-
 
         /*
         |--------------------------------------------------------------------------

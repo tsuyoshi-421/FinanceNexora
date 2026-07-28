@@ -57,7 +57,7 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
       <h1 class="text-2xl font-semibold">Charts of Account</h1>
     </div>
     <div class="flex items-center gap-2">
-      <div class="flex rounded-lg overflow-hidden">
+      <div class="flex rounded-lg ">
         <button onclick="openAccountModal()" class="bg-blue-500 hover:bg-blue-600 transition px-4 py-2 text-sm font-medium">New account</button>
       </div>
     </div>
@@ -97,7 +97,50 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
     <button id="nextBtn" onclick="changePage(1)" class="hover:text-white disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
   </div>
 
-  <div class="bg-navy-800 rounded-xl overflow-hidden">
+  <!-- Financial Summary -->
+<div class="bg-navy-800 rounded-xl border border-navy-600 px-6 py-5">
+    <div class="grid grid-cols-3 gap-6">
+
+        <!-- Assets -->
+        <div>
+            <p class="text-sm text-muted uppercase tracking-wide">
+                Assets
+            </p>
+            <h2 id="totalAssets"
+                class="text-2xl font-bold text-green-400 mt-2">
+                ₱0.00
+            </h2>
+        </div>
+
+        <!-- Liabilities -->
+        <div>
+            <p class="text-sm text-muted uppercase tracking-wide">
+                Liabilities
+            </p>
+            <h2 id="totalLiabilities"
+                class="text-2xl font-bold text-red-400 mt-2">
+                ₱0.00
+            </h2>
+        </div>
+
+        <!-- Equity -->
+        <div class="border-l border-navy-600 pl-6">
+            <p class="text-sm text-muted uppercase tracking-wide">
+                Equity
+            </p>
+            <h2 id="totalEquity"
+                class="text-3xl font-bold text-blue-400 mt-2">
+                ₱0.00
+            </h2>
+            <p class="text-xs text-muted mt-1">
+                Assets − Liabilities
+            </p>
+        </div>
+
+    </div>
+</div>
+
+  <div class="bg-navy-800 rounded-xl overflow-visible">
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
@@ -235,7 +278,7 @@ tailwind.config = { theme: { extend: { colors: { navy: {900:'#0b1e3b',800:'#132b
 
 let accounts = @json($accounts);
 
-const ACCOUNT_TYPES = ["Asset","Liability","Equity"];
+const ACCOUNT_TYPES = ["Asset","Liability"];
 
 let state = {
   search: "", filterType: "All", sortField: "name", sortDir: "asc",
@@ -342,12 +385,12 @@ function renderTable(){
 </td>
 
 <td class="${state.compact ? 'py-1.5' : 'py-3'} pr-4">
-        <div class="relative inline-block">
+        <div class="relative inline-block overflow-visible">
           <button onclick="event.stopPropagation(); toggleMenu('rowMenu-${a.number}')" class="dd-toggle flex items-center gap-1 text-blue-400 hover:text-blue-300 text-sm">
             Actions
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <div id="rowMenu-${a.number}" class="dd-menu hidden absolute right-0 mt-1 bg-navy-800 border border-navy-600 rounded-lg shadow-lg text-sm w-40 overflow-hidden z-20">
+          <div id="rowMenu-${a.number}"class="dd-menu hidden absolute right-0 mt-1 bg-navy-800 border border-navy-600 rounded-lg shadow-lg text-sm w-40 z-[9999]">
             <button onclick="openAccountModal(${a.id})"
                     class="w-full text-left px-3 py-2 hover:bg-navy-700">
                 Update Account
@@ -377,6 +420,7 @@ function renderTable(){
     const el = document.getElementById("sort-" + f);
     if (el) el.innerHTML = sortIndicator(f);
   });
+  renderSummary();
 }
 
 function onSearchInput(v){ state.search = v; state.page = 1; renderTable(); }
@@ -578,6 +622,33 @@ async function deleteAccount(id) {
     }
 
 }
+function renderSummary() {
+
+    let assets = 0;
+    let liabilities = 0;
+
+    accounts.forEach(a => {
+
+        const balance = Number(a.balance) || 0;
+
+        if (a.type === "Asset") {
+            assets += balance;
+        }
+
+        if (a.type === "Liability") {
+            liabilities += balance;
+        }
+
+    });
+
+    const equity = assets - liabilities;
+
+    document.getElementById("totalAssets").textContent = fmtMoney(assets);
+    document.getElementById("totalLiabilities").textContent = fmtMoney(liabilities);
+    document.getElementById("totalEquity").textContent = fmtMoney(equity);
+
+}
+renderSummary();
 populateTypeFilter();
 renderTable();
 </script>

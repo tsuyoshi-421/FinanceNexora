@@ -89,16 +89,26 @@ function fmtPeso(n){
 }
 
 let salesData = {
-  summary: { 
-    total: Number(@json($totalSales ?? 0)),
-    changePct: 0,
-    changeSub: ""
+
+  summary:{ 
+    total:Number(@json($totalSales ?? 0)),
+    changePct:0,
+    changeSub:""
   },
-  range: "This week",
-  trend: { months: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], series: [] },
-  totalSalesSidebar: Number(@json($totalSales ?? 0)),
-  topProducts: [],
-  revenueStreams: []
+
+  range:@json($rangeLabel ?? "This week"),
+
+  trend:{
+    months:[],
+    series:[]
+  },
+
+  totalSalesSidebar:Number(@json($totalSales ?? 0)),
+
+  topProducts:@json($topProducts),
+
+  revenueStreams:@json($revenueStreams)
+
 };
 
 function setSalesData(data) {
@@ -163,29 +173,27 @@ function getSalesLabelsForRange(range){
 }
 
 function selectSalesRange(range){
-  salesData.range = range;
-  document.getElementById("salesRangeLabel").textContent = range;
-  
-  const newMonths = getSalesLabelsForRange(range);
-  const currentSeries = salesData.trend.series;
-  
-  salesData.trend.months = newMonths;
 
-  if (currentSeries.length > 0) {
-    salesData.trend.series = currentSeries.map(s => ({
-      ...s,
-      values: Array(newMonths.length).fill(0)
+    salesData.range = range;
+
+    document.getElementById("salesRangeLabel").textContent = range;
+
+
+    const newMonths = getSalesLabelsForRange(range);
+
+
+    salesData.trend.months = newMonths;
+
+
+    salesData.trend.series = salesData.trend.series.map(s => ({
+        ...s,
+        values: Array(newMonths.length).fill(0)
     }));
-  } else {
-    salesData.trend.series = [{ 
-      label: 'Sales', 
-      color: '#4ca6ff', 
-      values: Array(newMonths.length).fill(0) 
-    }];
-  }
-  
-  closeAllMenus();
-  renderSalesChart();
+
+
+    closeAllMenus();
+
+    renderSalesChart();
 }
 
 function setSalesTrendData(months, series){
@@ -307,6 +315,17 @@ function setRevenueStreamData(streams){
   renderRevenueStreams();
 }
 
+function getSalesLabelsForRange(range){
+    if (range === "This week" || range === "Last week")
+        return ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+    if (range === "This month")
+        return ["Week 1","Week 2","Week 3","Week 4"];
+
+    if (range === "This year")
+        return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+}
+
 function renderRevenueStreams(){
   const streams = salesData.revenueStreams;
   const list = document.getElementById("revenueStreamList");
@@ -329,8 +348,15 @@ function renderRevenueStreams(){
     </div>`;
 }
 
-salesData.trend.months = getSalesLabelsForRange("This week");
-salesData.trend.series = [{ label: 'Sales', color: '#4ca6ff', values: Array(7).fill(0) }];
+const initialRange = salesData.range;
+
+salesData.trend.months = getSalesLabelsForRange(initialRange);
+
+salesData.trend.series = [{
+    label: 'Sales',
+    color: '#4ca6ff',
+    values: Array(salesData.trend.months.length).fill(0)
+}];
 
 requestAnimationFrame(() => {
   renderSalesSummary();
